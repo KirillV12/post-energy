@@ -45,7 +45,7 @@ def generate_recommendation(data: dict) -> dict:
     )
 
     try:
-        # verify_ssl_certs=False нужен из-за сертификатов Минцифры на Linux
+        # verify_ssl_certs=False нужен из-за сертификатов минцифры на линукс
         with GigaChat(
             credentials=creds,
             scope="GIGACHAT_API_PERS",
@@ -59,7 +59,7 @@ def generate_recommendation(data: dict) -> dict:
             return _fallback_plan(data)
 
         res = json.loads(match.group(0))
-        # Страховка, если модель все же вернула 0 в затратах
+        # страховка, если модель все же вернула 0 в затратах
         if not res.get("estimated_cost_rub"):
             res["estimated_cost_rub"] = int(res.get("monthly_savings_rub", 5000) * 2.5)
         if not res.get("payback_months") and res.get("monthly_savings_rub"):
@@ -83,7 +83,7 @@ def parse_meter_image(image_bytes: bytes, filename: str = "meter.jpg", prev_valu
         with GigaChat(
             credentials=creds,
             scope="GIGACHAT_API_PERS",
-            model="GigaChat-2",
+            model="GigaChat-2-Pro",
             verify_ssl_certs=False,
         ) as giga:
             buf = io.BytesIO(image_bytes)
@@ -92,7 +92,7 @@ def parse_meter_image(image_bytes: bytes, filename: str = "meter.jpg", prev_valu
 
             msg = {
                 "role": "user",
-                "content": 'Считай текущие показания счетчика с фото, ответь только JSON: {"value": 12345.6}',
+                "content": 'Считай текущие показания счётчика с фото. Ответь только JSON: {"value": 12345.6}',
                 "attachments": [uploaded.id_],
             }
             raw = giga.chat({"messages": [msg]}).choices[0].message.content.strip()
