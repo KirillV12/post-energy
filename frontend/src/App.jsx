@@ -1,122 +1,84 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const branches = [
+  { id: '101000', name: 'ОПС Москва 101000', city: 'Москва', areaSqm: 120 },
+  { id: '190000', name: 'ОПС Санкт-Петербург 190000', city: 'Санкт-Петербург', areaSqm: 95 },
+  { id: '420000', name: 'ОПС Казань 420000', city: 'Казань', areaSqm: 80 },
+]
+
+export default function App() {
+
+  const [query, setQuery] = useState('')
+  const [selectedBranch, setSelectedBranch] = useState(null)
+  const normalizedQuery = query.trim().toLowerCase()
+
+  const visibleBranches = branches.filter((branch) =>
+    [branch.id, branch.name, branch.city].some((value) =>
+      value.toLowerCase().includes(normalizedQuery),
+    ),
+  )
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main>
+      <h1>Реестр почтовых отделений</h1>
+            <label>
+        Поиск отделений{' '}
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Индекс, название или город"
+        />
+      </label>
 
-      <div className="ticks"></div>
+      <p>Найдено отделений: {visibleBranches.length} из {branches.length}</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {visibleBranches.length === 0 && <p>Отделения не найдены.</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Индекс</th>
+            <th scope="col">Отделение</th>
+            <th scope="col">Город</th>
+            <th scope="col">Площадь, м²</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visibleBranches.map((branch) => (
+            <tr key={branch.id}>
+              <td>{branch.id}</td>
+              <td>
+                <button type="button" onClick={() => setSelectedBranch(branch)}>
+                  {branch.name}
+                </button>
+              </td>
+              <td>{branch.city}</td>
+              <td>{branch.areaSqm}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {selectedBranch && (
+        <section>
+          <h2>{selectedBranch.name}</h2>
+
+          <dl>
+            <dt>Индекс</dt>
+            <dd>{selectedBranch.id}</dd>
+
+            <dt>Город</dt>
+            <dd>{selectedBranch.city}</dd>
+
+            <dt>Площадь</dt>
+            <dd>{selectedBranch.areaSqm} м²</dd>
+          </dl>
+
+          <button type="button" onClick={() => setSelectedBranch(null)}>
+            Закрыть карточку
+          </button>
+        </section>
+      )}
+    </main>
   )
 }
-
-export default App
