@@ -27,6 +27,20 @@ button:hover { filter: brightness(.92); }
 button:disabled { opacity: .48; cursor: default; }
 :focus-visible { outline: 3px solid #da8500; outline-offset: 3px; }
 .secondary { background: #e8f2fd; color: #034780; }
+input[type="file"] { padding: .3rem; color: var(--muted); }
+input[type="file"]::file-selector-button {
+  margin-inline-end: .65rem;
+  padding: .5rem .85rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  background: #e8f2fd;
+  color: #034780;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+input[type="file"]:enabled::file-selector-button:hover { filter: brightness(.92); }
+input[type="file"]:disabled::file-selector-button { opacity: .48; cursor: default; }
 .text-button { background: transparent; padding: 0; color: var(--blue); text-align: left; text-underline-offset: .2em; text-decoration: underline; }
 .muted { color: var(--muted); }
 .error { color: #a12132; }
