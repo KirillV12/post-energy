@@ -1,84 +1,77 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Analytics from './Analytics.jsx'
+import { Dictionaries, WorkLog } from './Operations.jsx'
+import Readings from './Readings.jsx'
+import Registry from './Registry.jsx'
+import { makeInitialDemo } from './demoData.js'
 
-const branches = [
-  { id: '101000', name: 'ОПС Москва 101000', city: 'Москва', areaSqm: 120 },
-  { id: '190000', name: 'ОПС Санкт-Петербург 190000', city: 'Санкт-Петербург', areaSqm: 95 },
-  { id: '420000', name: 'ОПС Казань 420000', city: 'Казань', areaSqm: 80 },
-]
+const storageKey = 'post-energy-demo-v1'
+const screens = {
+  dashboard: { nav: 'Обзор сети', title: 'Обзор сети', Component: Analytics },
+  registry: { nav: 'Отделения', title: 'Реестр почтовых отделений', Component: Registry },
+  readings: { nav: 'Учёт ресурсов', title: 'Учёт ресурсов', Component: Readings },
+  anomalies: { nav: 'Аномалии', title: 'Аномалии и рекомендации', Component: Analytics },
+  work: { nav: 'Журнал работ', title: 'Журнал работ', Component: WorkLog },
+  settings: { nav: 'Справочники', title: 'Справочники', Component: Dictionaries },
+}
+
+function currentScreen() {
+  const hash = window.location.hash.slice(1)
+  return Object.hasOwn(screens, hash) ? hash : 'registry'
+}
+
+function loadDemo() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey))
+    if (saved && Array.isArray(saved.readings) && saved.readings.length &&
+      Array.isArray(saved.tasks) && Array.isArray(saved.fields) && saved.fieldValues &&
+      Array.isArray(saved.equipmentTypes) && saved.branchEquipment && saved.tariffs) return saved
+  } catch {
+    // The demo can run in memory if browser storage is unavailable.
+  }
+  return makeInitialDemo()
+}
 
 export default function App() {
+  const [screen, setScreen] = useState(currentScreen)
+  const [demo, updateDemo] = useState(loadDemo)
+  const [storageError, setStorageError] = useState(false)
+  const { title, Component } = screens[screen]
 
-  const [query, setQuery] = useState('')
-  const [selectedBranch, setSelectedBranch] = useState(null)
-  const normalizedQuery = query.trim().toLowerCase()
+  useEffect(() => {
+    function syncScreen() {
+      setScreen(currentScreen())
+    }
+    window.addEventListener('hashchange', syncScreen)
+    return () => window.removeEventListener('hashchange', syncScreen)
+  }, [])
 
-  const visibleBranches = branches.filter((branch) =>
-    [branch.id, branch.name, branch.city].some((value) =>
-      value.toLowerCase().includes(normalizedQuery),
-    ),
-  )
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(demo))
+      queueMicrotask(() => setStorageError(false))
+    } catch {
+      queueMicrotask(() => setStorageError(true))
+    }
+  }, [demo])
 
   return (
-    <main>
-      <h1>Реестр почтовых отделений</h1>
-            <label>
-        Поиск отделений{' '}
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Индекс, название или город"
-        />
-      </label>
-
-      <p>Найдено отделений: {visibleBranches.length} из {branches.length}</p>
-
-      {visibleBranches.length === 0 && <p>Отделения не найдены.</p>}
-
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Индекс</th>
-            <th scope="col">Отделение</th>
-            <th scope="col">Город</th>
-            <th scope="col">Площадь, м²</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibleBranches.map((branch) => (
-            <tr key={branch.id}>
-              <td>{branch.id}</td>
-              <td>
-                <button type="button" onClick={() => setSelectedBranch(branch)}>
-                  {branch.name}
-                </button>
-              </td>
-              <td>{branch.city}</td>
-              <td>{branch.areaSqm}</td>
-            </tr>
+    <div className="shell">
+      <header className="sidebar">
+        <a className="brand" href="#registry">Почта<span>Энергия</span></a>
+        <nav aria-label="Разделы проекта">
+          {Object.entries(screens).map(([id, item]) => (
+            <a key={id} href={`#${id}`} aria-current={screen === id ? 'page' : undefined}>{item.nav}</a>
           ))}
-        </tbody>
-      </table>
-      {selectedBranch && (
-        <section>
-          <h2>{selectedBranch.name}</h2>
-
-          <dl>
-            <dt>Индекс</dt>
-            <dd>{selectedBranch.id}</dd>
-
-            <dt>Город</dt>
-            <dd>{selectedBranch.city}</dd>
-
-            <dt>Площадь</dt>
-            <dd>{selectedBranch.areaSqm} м²</dd>
-          </dl>
-
-          <button type="button" onClick={() => setSelectedBranch(null)}>
-            Закрыть карточку
-          </button>
-        </section>
-      )}
-    </main>
+        </nav>
+      </header>
+      <main>
+        <div className="page-head">
+          <div><p className="eyebrow">Демонстрационные данные</p><h1>{title}</h1></div>
+        </div>
+        {storageError && <p className="panel error" role="alert">Браузер заблокировал сохранение. Изменения доступны до перезагрузки страницы.</p>}
+        <Component key={screen} {...{ demo, updateDemo }} anomalyView={screen === 'anomalies'} />
+      </main>
+    </div>
   )
 }
