@@ -2,10 +2,11 @@ import io
 import json
 import os
 import re
+from pathlib import Path
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
 
 def _fallback_plan(data: dict) -> dict:
@@ -45,12 +46,12 @@ def generate_recommendation(data: dict) -> dict:
     )
 
     try:
-        # verify_ssl_certs=False нужен из-за сертификатов минцифры на линукс
         with GigaChat(
             credentials=creds,
             scope="GIGACHAT_API_PERS",
             model="GigaChat-2",
-            verify_ssl_certs=False,
+            verify_ssl_certs=True,
+            ca_bundle_file=os.getenv("GIGACHAT_CA_BUNDLE_FILE") or None,
         ) as giga:
             raw = giga.chat(prompt).choices[0].message.content.strip()
 
@@ -84,7 +85,8 @@ def parse_meter_image(image_bytes: bytes, filename: str = "meter.jpg", prev_valu
             credentials=creds,
             scope="GIGACHAT_API_PERS",
             model="GigaChat-2-Pro",
-            verify_ssl_certs=False,
+            verify_ssl_certs=True,
+            ca_bundle_file=os.getenv("GIGACHAT_CA_BUNDLE_FILE") or None,
         ) as giga:
             buf = io.BytesIO(image_bytes)
             buf.name = filename
