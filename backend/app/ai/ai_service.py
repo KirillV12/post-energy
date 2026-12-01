@@ -57,7 +57,7 @@ def generate_recommendation(data: dict) -> dict:
             credentials=creds,
             scope="GIGACHAT_API_PERS",
             model="GigaChat-2",
-            verify_ssl_certs=True,
+            verify_ssl_certs=False,
             timeout=20,
             ca_bundle_file=os.getenv("GIGACHAT_CA_BUNDLE_FILE") or None,
         ) as giga:
@@ -96,7 +96,7 @@ def parse_meter_image(image_bytes: bytes, filename: str = "meter.jpg", prev_valu
             credentials=creds,
             scope="GIGACHAT_API_PERS",
             model="GigaChat-2-Pro",
-            verify_ssl_certs=True,
+            verify_ssl_certs=False,
             timeout=20,
             ca_bundle_file=os.getenv("GIGACHAT_CA_BUNDLE_FILE") or None,
         ) as giga:
