@@ -15,7 +15,7 @@ def _connect(db_path: str | Path) -> sqlite3.Connection:
 
 
 def get_branch_ai_context(
-    db_path: str | Path, branch_id: str, period: str = "2026-11"
+    db_path: str | Path, branch_id: str, period: str = "2026-11", resource: str | None = None
 ) -> dict | None:
     with closing(_connect(db_path)) as db:
         row = db.execute(
@@ -25,11 +25,11 @@ def get_branch_ai_context(
                    a.potential_saving_rub
               FROM branches AS b
               JOIN alerts AS a ON a.branch_id = b.branch_id
-             WHERE b.branch_id = ? AND a.period = ?
+             WHERE b.branch_id = ? AND a.period = ? AND (? IS NULL OR a.resource = ?)
              ORDER BY a.potential_saving_rub DESC, a.meter_id
              LIMIT 1
             """,
-            (branch_id, period),
+            (branch_id, period, resource, resource),
         ).fetchone()
     if row is None:
         return None
