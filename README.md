@@ -35,3 +35,11 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run lint
 .venv/Scripts/python.exe -m unittest discover -s backend/tests -v
 ```
+
+## Запуск в Docker
+
+Создайте в корне репозитория файл `.env` (на основе `.env.example`) и укажите ключ `GIGACHAT_CREDENTIALS`. Затем запустите сборку одной командой:
+
+```bash
+docker compose up -d --build
+Сервис станет доступен на порту 80 (http://localhost). Рабочая база SQLite сохраняется в директорию runtime_data/ и не теряется при перезапуске контейнера.
